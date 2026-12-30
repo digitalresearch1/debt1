@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore debt options</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f7f6;
+      color: #17332e;
+      font: 16px/1.5 system-ui, Arial, sans-serif;
+    }
+    main { max-width: 680px; margin: auto; padding: 24px 16px 60px; }
+    h1 { font-size: clamp(29px, 6vw, 42px); line-height: 1.15; }
+    .muted { color: #536862; font-size: 14px; }
+    .card {
+      background: white;
+      border: 1px solid #dce7e2;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 30px #143d3010;
+    }
+    #surveyPage { min-width: 0; }
+    #question {
+      font-size: 23px;
+      font-weight: 650;
+      line-height: 1.3;
+      margin: 12px 0 20px;
+    }
+    #options { display: grid; gap: 10px; margin: 18px 0; }
+    button, .call {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 15px;
+      border: 1px solid #a9c8bb;
+      border-radius: 10px;
+      background: white;
+      color: #154639;
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover { background: #edf5f0; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .call, .primary {
+      background: #087b60;
+      border-color: #087b60;
+      color: white;
+    }
+    .call { font-size: 20px; margin: 18px 0; }
+    label { display: block; margin-top: 15px; font-weight: 600; }
+    input[type="tel"], textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #a9c8bb;
+      border-radius: 9px;
+      font: inherit;
+    }
+    input[type="checkbox"] { margin-right: 8px; }
+    .notice {
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 9px;
+      background: #fff4d3;
+    }
+    .hidden { display: none !important; }
+    progress { width: 100%; accent-color: #087b60; }
+    :focus-visible { outline: 3px solid #e0a129; outline-offset: 2px; }
+  </style>
+</head>
+
+<body>
+<main>
+  <p>Credit card debt options</p>
+  <h1>Explore your debt options</h1>
+  <p>Answer a few short questions about your credit card or unsecured personal loan debt, then speak with a representative about options that may be available to you.</p>
+  <ol>
+    <li><strong>Answer seven questions</strong> about your eligible debt, payments, income, and interest in discussing options.</li>
+    <li><strong>If eligible, call the toll-free number 1 (844) 950-6935.</strong> Have your 5-digit ZIP code ready if the phone system asks for it. Stay on the line until you reach a representative. Allow at least 5 minutes to discuss your situation; entering a ZIP code alone does not complete the call.</li>
+    <li><strong>Return to this page after the call</strong> to check your call status, give brief feedback, and finish the survey.</li>
+  </ol>
+  <p><strong>Keep this page open while you call.</strong> You can use a separate phone if you are viewing this survey on a computer.</p>
+  <p class="muted">This inquiry does not guarantee enrollment, savings, or a particular outcome. This offer is for English-speaking callers with at least $10,000 in credit card debt or unsecured personal loans, who are current on payments, have income, and can make a minimum payment of $250 per month. Federal debt, student loans, business debt, auto loans, taxes, Indian tribal loans, and payday loans are excluded.</p>
+
+  <p id="progressText" class="muted">Getting started</p>
+  <progress id="progress" value="0" max="100"></progress>
+
+  <section id="surveyPage" class="card" aria-label="Debt questions">
+    <h2 id="question" aria-live="polite"></h2>
+    <div id="options"></div>
+
+    <div id="callPanel" class="hidden">
+      <p>Call to discuss your eligible debt and possible options with a representative. Allow at least 5 minutes for the conversation.</p>
+
+      <div class="notice">
+        <strong>Before you call:</strong><br>
+        Have your 5-digit ZIP code ready if the automated phone system requests it. Enter it using your phone keypad, stay on the line until a representative answers, and allow at least 5 minutes to discuss your options. Entering a ZIP code without speaking with someone does not complete this step. Return here after the call to check its status and give feedback.
+      </div>
+
+      <a class="call" href="tel:+18449506935" id="callButton">
+        Call toll-free 1 (844) 950-6935
+      </a>
+
+      <p class="muted">
+        On a computer? Dial the number from your phone, then return here.
+        Enter the number you called from so we can look for your call.
+      </p>
+
+      <p id="callStatus" class="notice" role="status">
+        No call has been verified yet.
+      </p>
+
+      <button id="checkStatus" type="button">Check call status</button>
+
+      <form id="verifyForm">
+        <label for="phone">Number you used to call (US)</label>
+        <input id="phone" type="tel" inputmode="tel"
+               placeholder="(202) 555-0123" required>
+
+        <label class="muted">
+          <input id="phoneConsent" type="checkbox" required>
+          I agree to send this number to the call verification service to match my call.
+        </label>
+
+        <button id="verifyButton" type="submit">Match my call</button>
+      </form>
+
+      <button id="continueCall" class="primary" type="button" disabled>
+        Continue after verification
+      </button>
+      <button id="failedCall" type="button">
+        I couldn't reach anyone
+      </button>
+    </div>
+
+    <div id="feedbackPanel" class="hidden">
+      <label for="comments">Anything else you'd like to share? (Optional)</label>
+      <textarea id="comments" rows="3" maxlength="2000"
+                placeholder="Please do not include sensitive personal information."></textarea>
+      <button id="submit" class="primary" type="button">Submit feedback</button>
+      <p id="submitStatus" role="status"></p>
+    </div>
+  </section>
+  <button id="exitSurvey" type="button" style="margin-top: 16px;">Exit survey</button>
+
+  <p class="muted">
+    Calling shares your caller information with the phone service and representative.
+    Entering your number above sends it to the call verification service.
+  </p>
+</main>
+
+<script>
+'use strict';
+
+const WORKER = 'https://marketcall3.kayembakasongo.workers.dev';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const transactionId = (
+  query.get('RID') || query.get('transaction_id') || ''
+).trim();
+
+const questions = [
+  {
+    key: 'debt_type',
+    text: 'What type of debt would you like to discuss?',
+    choices: [
+      'Credit card debt',
+      'Unsecured personal loans',
+      'Both credit card debt and unsecured personal loans',
+      'Another type of debt'
+    ],
+    passes: answer => answer !== 'Another type of debt'
+  },
+  {
+    key: 'eligible_debt_amount',
+    text: 'Do you have at least $10,000 in credit card debt or unsecured personal loans?',
+    choices: ['Yes, $10,000 or more', 'Less than $10,000', 'Not sure'],
+    passes: answer => answer === 'Yes, $10,000 or more'
+  },
+  {
+    key: 'current_payments',
+    text: 'Are you current with payments on the debt you want to discuss?',
+    choices: ['Yes', 'No', 'Not sure'],
+    passes: answer => answer === 'Yes'
+  },
+  {
+    key: 'monthly_payment',
+    text: 'Are you able to make a payment of at least $250 per month?',
+    choices: ['Yes', 'No', 'Not sure'],
+    passes: answer => answer === 'Yes'
+  },
+  {
+    key: 'income',
+    text: 'Are you employed or do you have another source of income to pay for services?',
+    choices: ['Yes', 'No'],
+    passes: answer => answer === 'Yes'
+  },
+  {
+    key: 'language',
+    text: 'Can you speak with the representative in English?',
+    choices: ['Yes', 'No'],
+    passes: answer => answer === 'Yes'
+  },
+  {
+    key: 'interest',
+    text: 'Would you like to speak with a representative about possible debt options?',
+    choices: ['Yes, I would', 'No'],
+    passes: answer => answer === 'Yes, I would'
+  }
+];
+
+let answers = {};
+let step = 0;
+let stage = 'start';
+let verified = false;
+let callOutcome = '';
+let busy = false;
+let submissionId = '';
+
+function screenOut() {
+  if (!transactionId) {
+    say('Your participant ID is missing. Reopen your original invitation link.');
+    showOptions([]);
+    return;
+  }
+  const url = new URL('https://samplicio.us/s/ClientCallBack.aspx?RIS=20');
+  url.searchParams.set('RID', transactionId);
+  location.assign(url.href);
+}
+
+function setProgress(value, text) {
+  $('progress').value = value;
+  $('progressText').textContent = text;
+}
+
+function scrollPage() {
+  requestAnimationFrame(() => {
+    const page = $('surveyPage');
+    if (page.getBoundingClientRect().top < 0) {
+      page.scrollIntoView({ block: 'start' });
+    }
+  });
+}
+
+function say(text) {
+  $('question').textContent = text;
+  scrollPage();
+}
+
+function showOptions(items) {
+  $('options').replaceChildren();
+  items.forEach(([label, action]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    $('options').append(button);
+  });
+  scrollPage();
+}
+
+function showQuestion() {
+  stage = 'questions';
+  setProgress(Math.round(step * 45 / questions.length), `Question ${step + 1} of ${questions.length}`);
+
+  const item = questions[step];
+  say(item.text);
+
+  showOptions(item.choices.map(choice => [
+    choice,
+    () => {
+      showOptions([]);
+      answers[item.key] = choice;
+
+      if (!item.passes(choice)) {
+        screenOut();
+        return;
+      }
+
+      step++;
+
+      if (step < questions.length) {
+        showQuestion();
+      } else {
+        showCall();
+      }
+    }
+  ]));
+}
+
+function callStatus(message) {
+  $('callStatus').textContent = message;
+}
+
+function showCall() {
+  stage = 'call';
+  setProgress(50, 'Debt options call');
+  say('Call to discuss your debt options');
+  showOptions([]);
+  $('callPanel').classList.remove('hidden');
+
+  if (!transactionId) {
+    callStatus(
+      'Your invitation is missing its participant ID. Reopen your original link to enable call matching.'
+    );
+  }
+  scrollPage();
+}
+
+function markVerified() {
+  verified = true;
+  $('continueCall').disabled = false;
+  callStatus('Your call has been verified. You can continue.');
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(WORKER + path, {
+    ...options,
+    cache: 'no-store'
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Request failed');
+  }
+  return data;
+}
+
+async function checkStatus() {
+  if (busy || stage !== 'call' || verified) return;
+
+  if (!transactionId) {
+    callStatus('Reopen your original invitation link to enable call matching.');
+    return;
+  }
+
+  busy = true;
+  callStatus('Checking your call...');
+
+  try {
+    const data = await api(
+      '/status?transaction_id=' + encodeURIComponent(transactionId)
+    );
+
+    if (data.status === 'verified') {
+      markVerified();
+    } else {
+      callStatus(
+        'No qualifying call is linked yet. If you called from another phone, enter that number below.'
+      );
+    }
+  } catch {
+    callStatus('Could not check your call right now. Please try again.');
+  } finally {
+    busy = false;
+  }
+}
+
+function normalizePhone(value) {
+  let digits = value.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('1')) {
+    digits = digits.slice(1);
+  }
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits)
+    ? '+1' + digits
+    : null;
+}
+
+$('verifyForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || stage !== 'call') return;
+
+  const phone = normalizePhone($('phone').value);
+  if (!phone) {
+    callStatus('Enter a valid 10-digit US phone number.');
+    return;
+  }
+  if (!transactionId) {
+    callStatus('Your participant ID is missing. Reopen your original link.');
+    return;
+  }
+  if (!$('phoneConsent').checked) return;
+
+  busy = true;
+  $('verifyButton').disabled = true;
+  callStatus('Looking for your call...');
+
+  try {
+    const data = await api('/verify-phone', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transaction_id: transactionId,
+        phone
+      })
+    });
+
+    if (data.status === 'verified') {
+      markVerified();
+      $('phone').value = '';
+    } else {
+      callStatus(
+        'No qualifying call was found for that number yet. Please try again shortly.'
+      );
+    }
+  } catch {
+    callStatus('Call matching is unavailable right now. Please try again.');
+  } finally {
+    busy = false;
+    $('verifyButton').disabled = false;
+  }
+});
+
+function showFeedback(outcome) {
+  stage = 'feedback';
+  callOutcome = outcome;
+  $('callPanel').classList.add('hidden');
+  setProgress(75, 'Your experience');
+
+  if (outcome === 'connected') {
+    say('How clearly did the representative explain the debt options you discussed?');
+    showOptions([
+      'Very clearly',
+      'Somewhat clearly',
+      'Not clearly',
+      'Options were not discussed'
+    ].map(answer => [
+      answer,
+      () => {
+        answers.clarity = answer;
+        showOptions([]);
+        showFeedbackForm();
+      }
+    ]));
+  } else {
+    say('What happened when you tried to call?');
+    showOptions([
+      'No answer / busy',
+      'Left a voicemail',
+      'Call disconnected',
+      'I did not call'
+    ].map(answer => [
+      answer,
+      () => {
+        answers.connection = answer;
+        showOptions([]);
+        showFeedbackForm();
+      }
+    ]));
+  }
+}
+
+function showFeedbackForm() {
+  say('Thank you. You can add an optional comment before submitting.');
+  $('feedbackPanel').classList.remove('hidden');
+  scrollPage();
+}
+
+$('submit').addEventListener('click', async () => {
+  if (busy || stage !== 'feedback') return;
+
+  if (!transactionId) {
+    $('submitStatus').textContent =
+      'Your participant ID is missing. Reopen your original link.';
+    return;
+  }
+
+  if (callOutcome === 'connected' && !verified) {
+    $('submitStatus').textContent =
+      'Your call needs to be verified before submitting.';
+    return;
+  }
+
+  busy = true;
+  $('submit').disabled = true;
+  $('submitStatus').textContent = 'Saving your feedback...';
+
+  if (!submissionId) submissionId = crypto.randomUUID();
+
+  try {
+    const saved = await api('/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transaction_id: transactionId,
+        submission_id: submissionId,
+        answers,
+        call_outcome: callOutcome,
+        comments: $('comments').value.trim()
+      })
+    });
+
+    if (saved.saved !== true || !saved.finish_url) {
+      throw new Error('Feedback was not confirmed');
+    }
+
+    const finishUrl = new URL(saved.finish_url);
+    if (
+      finishUrl.origin !== new URL(WORKER).origin ||
+      finishUrl.pathname !== '/finish'
+    ) {
+      throw new Error('Invalid finish URL');
+    }
+
+    stage = 'complete';
+    $('exitSurvey').classList.add('hidden');
+    $('feedbackPanel').classList.add('hidden');
+    setProgress(100, 'Feedback submitted');
+    say('Thank you. Your feedback was saved.');
+    showOptions([[
+      'Finish',
+      () => location.assign(finishUrl.href)
+    ]]);
+  } catch {
+    $('submitStatus').textContent =
+      'We could not confirm your feedback was saved. Please try again.';
+  } finally {
+    busy = false;
+    $('submit').disabled = false;
+  }
+});
+
+$('exitSurvey').addEventListener('click', () => {
+  if (stage === 'complete') return;
+  if (window.confirm('Are you sure you want to exit this survey? Your participation will not be marked as complete.')) {
+    if (!transactionId) {
+      window.alert('You may close this page. Your participant ID is missing, so we cannot redirect you to your survey provider.');
+      return;
+    }
+    screenOut();
+  }
+});
+
+$('checkStatus').addEventListener('click', checkStatus);
+$('continueCall').addEventListener('click', () => {
+  if (verified) showFeedback('connected');
+});
+$('failedCall').addEventListener('click', () => {
+  showFeedback('not_connected');
+});
+
+say('Let’s start with the debt you want to discuss. Choose the answer that best describes your situation.');
+showOptions([['Get started', showQuestion]]);
+</script>
+</body>
+</html>
